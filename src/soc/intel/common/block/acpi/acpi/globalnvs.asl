@@ -25,4 +25,5 @@ Field (GNVS, ByteAcc, NoLock, Preserve)
 	,	64,	// 0x30 - 0x37 Hest log buffer (used in SMM, not ASL code)
 	WATS,	8,	// 0x38 WADT wake status mask
 	WATA,	8,	// 0x39 WADT armed timer mask
+	S0IX,	8,	// 0x3a - Sleep Type (1 = S0IX, 0 = S3)
 }
