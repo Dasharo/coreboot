@@ -21,7 +21,8 @@
 
 static void MRC_ABI_X86 send_to_console(unsigned char b)
 {
-	do_putchar(b);
+	if (CONFIG(MRC_DEBUG_PRINTS))
+		do_putchar(b);
 }
 
 static void populate_smbios_tables(struct memory_init_params *memory_init_params,
