@@ -16,6 +16,7 @@
 #include <device/pci_def.h>
 #include <device/pci_ops.h>
 #include <elog.h>
+#include <intelblocks/cfg.h>
 #include <intelblocks/fast_spi.h>
 #include <intelblocks/msr.h>
 #include <intelblocks/oc_wdt.h>
@@ -24,6 +25,7 @@
 #include <intelblocks/tco.h>
 #include <intelblocks/uart.h>
 #include <intelblocks/wadt_wake.h>
+#include <intelpch/lockdown.h>
 #include <option.h>
 #include <security/lockdown/lockdown.h>
 #include <security/tcg/opal_s3_smm.h>
@@ -400,6 +402,14 @@ static void finalize(void)
 	finalize_done = 1;
 
 	enable_smm_code_access_check();
+
+	if (CONFIG(SOC_INTEL_COMMON_SPI_LOCKDOWN_SMM)) {
+		/* SPI lock down configuration */
+		fast_spi_lockdown_bios(CHIPSET_LOCKDOWN_COREBOOT);
+
+		/* LPC/eSPI lock down configuration */
+		lpc_lockdown_config(CHIPSET_LOCKDOWN_COREBOOT);
+	}
 
 	if (CONFIG(SPI_FLASH_SMM))
 		/* Re-init SPI driver to handle locked BAR */
