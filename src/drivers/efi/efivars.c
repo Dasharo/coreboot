@@ -3,13 +3,12 @@
 #include <stdint.h>
 #include <string.h>
 #include <console/console.h>
+#include <drivers/efi/efivars.h>
 
 #include <Uefi/UefiBaseType.h>
 #include <Uefi/UefiMultiPhase.h>
 #include <Pi/PiFirmwareVolume.h>
 #include <Guid/VariableFormat.h>
-
-#include "efivars.h"
 
 #define PREFIX "EFIVARS: "
 
