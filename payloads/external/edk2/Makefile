@@ -188,6 +188,11 @@ EDK2_APPEND_RMAP_MANIFEST = $(firstword $(wildcard \
 # If FmpDxe is built, edk2 also places it in the top-level X64 output dir.
 EDK2_FMP_DXE = $(WORKSPACE)/Build/$(PAYLOAD_NAME)X64/$(RELEASE_STR)_GCC/X64/FmpDxe.efi
 
+# QEMU_PLATFORM			= FALSE
+ifneq ($(CONFIG_QEMU_PLATFORM),)
+BUILD_STR += -D QEMU_PLATFORM=TRUE
+endif
+
 #
 # One or more downstream edk2 repositories support the following additional options:
 #
