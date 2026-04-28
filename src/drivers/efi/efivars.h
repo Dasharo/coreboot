@@ -12,7 +12,6 @@
  * conflicting definitions for some orderings of includes.
  */
 #include <efi/efi_datatype.h>
-#include <Uefi/UefiBaseType.h>
 
 /**
  * efi_fv_get_option
