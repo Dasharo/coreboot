@@ -1,7 +1,7 @@
 ---
 default_stages: [pre-commit]
 
-default_install_hook_types: [pre-commit, commit-msg]
+default_install_hook_types: [pre-commit, prepare-commit-msg, commit-msg]
 
 ci:
   autoupdate_commit_msg: 'pre-commit: autoupdate hooks'
@@ -46,10 +46,12 @@ repos:
         types: [file]
 
   - repo: https://github.com/3mdeb/hooks
-    rev: v0.1.7
+    rev: v0.2.4
     # Can be triggered manually with command:
     # pre-commit run --hook-stage pre-push check-upstream-status
     hooks:
+      - id: upstream-status-prompt
+      - id: check-upstream-status-msg
       - id: check-upstream-status
         args: [--base, refs/tags/25.12]
         stages: [pre-push]
