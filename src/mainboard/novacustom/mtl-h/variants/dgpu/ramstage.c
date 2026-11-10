@@ -49,8 +49,9 @@ static void set_dgpu_only(void)
 		do_global_reset();
 	}
 
-	printk(BIOS_DEBUG, "dgpu_state = %d, option_index = %d, option_value = %d; global reset not called\n",
-	       dasharo_dgpu_state(), OPT_GPU_MUX_CTRL, initial_option_state);
+	printk(BIOS_DEBUG, "dgpu_state = %d, option_index = %d, option_value = %d; global reset%s called \n",
+	       dasharo_dgpu_state(), OPT_GPU_MUX_CTRL, initial_option_state, initial_option_state>1 ? " not" : ""
+	);
 }
 
 void variant_final(void)
