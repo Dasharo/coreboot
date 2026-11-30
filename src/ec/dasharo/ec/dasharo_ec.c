@@ -245,6 +245,58 @@ void dasharo_ec_set_bat_threshold(enum bat_threshold_type type, uint8_t value)
 	}
 }
 
+uint8_t dasharo_ec_set_option(uint8_t option, uint8_t value)
+{
+	uint8_t cmd[2] = { option, value };
+
+	return dasharo_ec_smfi_cmd(CMD_OPTION_SET, sizeof(cmd), cmd);
+}
+
+#if CONFIG(EDK2_BATTERY_BOOST_OPTION)
+static uint8_t get_battery_boost(void)
+{
+	return dasharo_get_battery_boost();
+}
+#endif
+
+/* EC persistent options and the getters providing their firmware-side values */
+static const struct {
+	uint8_t option;
+	uint8_t (*get)(void);
+} ec_options[] = {
+	{ OPT_POWER_ON_AC,	dasharo_get_power_on_after_fail },
+	{ OPT_ALWAYS_ON_USB,	dasharo_get_usb_port_power },
+#if CONFIG(EDK2_BATTERY_BOOST_OPTION)
+	/* Without the menu option, leave the value stored in the EC untouched */
+	{ OPT_ALLOW_BAT_BOOST,	get_battery_boost },
+#endif
+};
+
+// Get from UEFI and set in EC
+void dasharo_ec_sync_options(void)
+{
+	struct battery_config bat_cfg;
+	uint8_t camera = get_camera_option();
+	size_t i;
+
+	dasharo_ec_set_fan_curve();
+
+	if (dasharo_ec_smfi_cmd(CMD_CAMERA_ENABLEMENT_SET, sizeof(camera), &camera))
+		printk(BIOS_ERR, "EC: failed to set camera enablement\n");
+
+	get_battery_config(&bat_cfg);
+	dasharo_ec_set_bat_threshold(BAT_THRESHOLD_START, bat_cfg.start_threshold);
+	dasharo_ec_set_bat_threshold(BAT_THRESHOLD_STOP, bat_cfg.stop_threshold);
+
+	for (i = 0; i < ARRAY_SIZE(ec_options); i++) {
+		uint8_t value = ec_options[i].get();
+
+		if (dasharo_ec_set_option(ec_options[i].option, value))
+			printk(BIOS_ERR, "EC: failed to set option %u to %u\n",
+			       ec_options[i].option, value);
+	}
+}
+
 uint8_t dasharo_read_option(uint8_t option, uint8_t *value)
 {
 	dasharo_ec_smfi_cmd(CMD_OPTION_GET, 1, (uint8_t *)&option);
