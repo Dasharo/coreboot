@@ -1,0 +1,3 @@
+# Q35 disposable measured-boot fixture
+CONFIG_TPM_HASH_SHA384=y
+CONFIG_TPM_HASH_SHA512=y
