@@ -278,7 +278,9 @@ void mainboard_memory_init_params(FSPM_UPD *memupd)
 	memupd->FspmConfig.DmiMaxLinkSpeed = 4; // Gen4 speed, undocumented
 	memupd->FspmConfig.DmiAspm = 0;
 	memupd->FspmConfig.DmiAspmCtrl = 0;
-	memupd->FspmConfig.SkipExtGfxScan = 0;
+	memupd->FspmConfig.SkipExtGfxScan = CONFIG(ONBOARD_VGA_IS_PRIMARY);
+	if (CONFIG(ONBOARD_VGA_IS_PRIMARY))
+		memupd->FspmConfig.PrimaryDisplay = 0; // iGFX
 
 	memupd->FspmConfig.PchHdaAudioLinkHdaEnable = 1;
 	memupd->FspmConfig.PchHdaSdiEnable[0] = 1;
