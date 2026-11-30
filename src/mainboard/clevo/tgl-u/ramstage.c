@@ -41,63 +41,12 @@ void mainboard_silicon_init_params(FSP_S_CONFIG *params)
 	params->RfiMitigation = 1;
 }
 
-static void set_camera_enablement(void)
-{
-	bool enabled = get_camera_option();
-
-	dasharo_ec_smfi_cmd(CMD_CAMERA_ENABLEMENT_SET, sizeof(enabled) / sizeof(uint8_t), (uint8_t *)&enabled);
-}
-
-static void set_battery_thresholds(void)
-{
-	struct battery_config bat_cfg;
-
-	get_battery_config(&bat_cfg);
-
-	dasharo_ec_set_bat_threshold(BAT_THRESHOLD_START, bat_cfg.start_threshold);
-	dasharo_ec_set_bat_threshold(BAT_THRESHOLD_STOP, bat_cfg.stop_threshold);
-}
-
-static void set_power_on_ac(void)
-{
-	struct smfi_option_get_cmd {
-		uint8_t index;
-		uint8_t value;
-	} __packed cmd = {
-		OPT_POWER_ON_AC,
-		0
-	};
-
-	cmd.value = dasharo_get_power_on_after_fail();
-
-	dasharo_ec_smfi_cmd(CMD_OPTION_SET, sizeof(cmd) / sizeof(uint8_t), (uint8_t *)&cmd);
-}
-
-static void set_usb_charge_port(void)
-{
-	struct smfi_option_get_cmd {
-		uint8_t index;
-		uint8_t value;
-	} __packed cmd = {
-		OPT_ALWAYS_ON_USB,
-		0
-	};
-
-	cmd.value = dasharo_get_usb_port_power();
-
-	dasharo_ec_smfi_cmd(CMD_OPTION_SET, sizeof(cmd) / sizeof(uint8_t), (uint8_t *)&cmd);
-}
-
 static void init_mainboard(void *chip_info)
 {
 	variant_configure_gpios();
 	variant_init();
 
-	dasharo_ec_set_fan_curve();
-	set_camera_enablement();
-	set_battery_thresholds();
-	set_power_on_ac();
-	set_usb_charge_port();
+	dasharo_ec_sync_options();
 }
 
 #if CONFIG(GENERATE_SMBIOS_TABLES)

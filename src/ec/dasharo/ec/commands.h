@@ -114,6 +114,9 @@ void dasharo_ec_set_fan_curve(void);
 void dasharo_ec_save_fan_curves(void);
 
 uint8_t dasharo_read_option(uint8_t option, uint8_t *value);
+uint8_t dasharo_ec_set_option(uint8_t option, uint8_t value);
+// Read all EC-backed options from UEFI and set them in EC
+void dasharo_ec_sync_options(void);
 uint8_t dasharo_ec_read_version(uint8_t *data);
 uint8_t dasharo_ec_read_board(uint8_t *data);
 
