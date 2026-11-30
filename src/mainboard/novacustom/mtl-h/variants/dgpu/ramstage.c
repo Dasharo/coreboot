@@ -27,43 +27,30 @@ void variant_devtree_update(void)
 	}
 }
 
-#define REG_DATA 2
-
 static void set_dgpu_only(void)
 {
 	uint8_t initial_option_state = 99;
-	dasharo_read_option(OPT_GPU_MUX_CTRL, &initial_option_state);
-	printk(BIOS_DEBUG, "MUX_CTRL_BIOS state in coreboot: %d", initial_option_state);
+	bool dgpu_only = dasharo_dgpu_state() == DGPU_ONLY;
+	bool mux_state_known;
+
+	mux_state_known = !dasharo_read_option(OPT_GPU_MUX_CTRL, &initial_option_state) &&
+			  initial_option_state <= 1;
+	printk(BIOS_DEBUG, "MUX_CTRL_BIOS state in coreboot: %d\n", initial_option_state);
+
+	dasharo_ec_set_option(OPT_GPU_MUX_CTRL, dgpu_only);
 
 	/*
-	 * If the MUX_CTRL_BIOS option needs to be changed to match the settings, we need a
+	 * If the MUX_CTRL_BIOS option needed to be changed to match the settings, we need a
 	 * global reset
 	 */
-
-	struct smfi_option_get_cmd {
-		uint8_t index;
-		uint8_t value;
-	} __packed cmd = {
-		OPT_GPU_MUX_CTRL,
-		1
-	};
-
-	if (dasharo_dgpu_state() == DGPU_ONLY) {
-		dasharo_ec_smfi_cmd(CMD_OPTION_SET, sizeof(cmd) / sizeof(uint8_t), (uint8_t *)&cmd);
-		if (initial_option_state == 0) {
-			printk(BIOS_INFO, "dGPU Only mode selected - calling global reset to toggle EC display mux\n");
-			do_global_reset();
-		}
-	} else {
-		cmd.value = 0;
-		dasharo_ec_smfi_cmd(CMD_OPTION_SET, sizeof(cmd) / sizeof(uint8_t), (uint8_t *)&cmd);
-		if (initial_option_state == 1) {
-			printk(BIOS_INFO, "dGPU Only mode disabled - calling global reset to toggle EC display mux\n");
-			do_global_reset();
-		}
+	if (mux_state_known && initial_option_state != dgpu_only) {
+		printk(BIOS_INFO, "dGPU Only mode %s - calling global reset to toggle EC display mux\n",
+		       dgpu_only ? "selected" : "disabled");
+		do_global_reset();
 	}
 
-	printk(BIOS_DEBUG, "dgpu_state = %d, option_index = %d, option_value = %d; global reset not called \n", dasharo_dgpu_state(), cmd.index, initial_option_state);
+	printk(BIOS_DEBUG, "dgpu_state = %d, option_index = %d, option_value = %d; global reset not called\n",
+	       dasharo_dgpu_state(), OPT_GPU_MUX_CTRL, initial_option_state);
 }
 
 void variant_final(void)
