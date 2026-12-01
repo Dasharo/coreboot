@@ -577,6 +577,20 @@ bool get_camera_option(void)
 	return cam_en;
 }
 
+bool get_serial_port_option(unsigned int port)
+{
+	static const char *const vars[] = { "SerialPortEnable", "SerialPort2Enable" };
+	bool enabled = SERIAL_PORT_ENABLEMENT_DEFAULT;
+
+	if (!CONFIG(DASHARO_SERIAL_PORT_TOGGLE) || port >= ARRAY_SIZE(vars))
+		return enabled;
+
+	if (CONFIG(DRIVERS_EFI_VARIABLE_STORE))
+		read_bool_var(vars[port], &enabled);
+
+	return enabled;
+}
+
 bool get_wireless_option(void)
 {
 	bool wireless_en = true;

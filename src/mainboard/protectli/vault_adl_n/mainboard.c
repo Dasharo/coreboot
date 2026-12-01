@@ -64,8 +64,41 @@ const char *smbios_mainboard_product_name(void)
 		return CONFIG_MAINBOARD_SMBIOS_PRODUCT_NAME;
 }
 
+/*
+ * Disable the Super I/O UARTs turned off in the setup menu. The device nodes
+ * are enabled in the devicetree, so clearing the flag here makes pnp_alt_enable()
+ * clear the logical device's activate bit, hiding the port from the OS (ACPI
+ * _STA is derived from that bit) as well. This runs in ramstage, so the console
+ * UART still prints bootblock and romstage output.
+ */
+static void disable_serial_ports(void)
+{
+	static const u8 ldns[] = { IT8659E_SP1, IT8659E_SP2 };
+
+	if (!CONFIG(DASHARO_SERIAL_PORT_TOGGLE))
+		return;
+
+	for (unsigned int i = 0; i < ARRAY_SIZE(ldns); i++) {
+		struct device *dev;
+
+		if (get_serial_port_option(i))
+			continue;
+
+		dev = dev_find_slot_pnp(0x2e, ldns[i]);
+		if (!dev) {
+			printk(BIOS_WARNING, "COM%u: device not found, can't disable\n", i);
+			continue;
+		}
+
+		printk(BIOS_INFO, "COM%u: disabled in setup\n", i);
+		dev->enabled = 0;
+	}
+}
+
 void mainboard_silicon_init_params(FSP_S_CONFIG *params)
 {
+	disable_serial_ports();
+
 	memset(params->PcieRpEnableCpm, 0, sizeof(params->PcieRpEnableCpm));
 	memset(params->PcieRpPmSci, 0, sizeof(params->PcieRpPmSci));
 

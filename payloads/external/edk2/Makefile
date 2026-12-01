@@ -263,6 +263,10 @@ ifeq ($(CONFIG_EDK2_DASHARO_SERIAL_REDIRECTION2_DEFAULT_ENABLE),y)
 BUILD_STR += --pcd gDasharoSystemFeaturesTokenSpaceGuid.PcdSerialRedirection2DefaultState=TRUE
 endif
 endif # CONFIG_EDK2_HAVE_2ND_UART
+# PcdSerialPortToggleEnabled = FALSE
+ifeq ($(CONFIG_EDK2_DASHARO_SERIAL_PORT_TOGGLE),y)
+BUILD_STR += --pcd gDasharoSystemFeaturesTokenSpaceGuid.PcdSerialPortToggleEnabled=TRUE
+endif
 endif # SERIAL_TERMINAL
 # PS2_KEYBOARD_ENABLE           = FALSE
 ifeq ($(CONFIG_EDK2_PS2_SUPPORT),y)
