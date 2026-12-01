@@ -26,5 +26,18 @@ config DASHARO_FIRMWARE_UPDATE_MODE
 	  Enables Frimware Update Flow in coreboot and shows the FUM option in
 	  Dasharo menu.
 
+config DASHARO_SERIAL_PORT_TOGGLE
+	bool "Allow disabling serial ports from the Dasharo setup menu"
+	depends on DRIVERS_EFI_VARIABLE_STORE
+	default n
+	help
+	  Reads the per-port serial port enablement variables set in the
+	  Dasharo System Features menu and disables the logical devices of the
+	  ports that were turned off. A disabled port is not visible to the
+	  firmware (from ramstage onward) or to the OS.
+
+	  Note that the console UART is enabled already in bootblock, before the
+	  variables can be read, so the early firmware output is not suppressed.
+
 endmenu
 
