@@ -76,11 +76,14 @@ config SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_PLTRST_PAD
 	  without restarting the measured boot chain and can be replayed with
 	  arbitrary values.
 
-	  Lock the pad configuration from SMM at the end of ramstage, i.e.
-	  after FSP has run its notify phases and unlocked every pad, so the
-	  pad mode can no longer be changed. Only the configuration is
-	  locked. The Tx state is left writable, as it has no effect while
-	  the pad drives PLTRST#.
+	  Lock the pad configuration and the Tx state from SMM at the end of
+	  ramstage, i.e. after FSP has run its notify phases and unlocked every
+	  pad, so the pad mode can no longer be changed. Locking the
+	  configuration is what blocks the attack. The Tx state has no effect
+	  while the pad drives PLTRST#, but it is locked too, so that both
+	  PADCFGLOCK and PADCFGLOCKTX read back as locked, which is what
+	  Intel's GPIO configuration guidance and CHIPSEC's
+	  common.pltrst_gpio_lock check for.
 
 	  The lock is applied from a dedicated APM_CNT_GPIO_LOCK SMI that the
 	  SoC issues before handing control to the payload. It does not
