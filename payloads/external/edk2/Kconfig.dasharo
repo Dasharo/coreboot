@@ -336,6 +336,18 @@ config EDK2_DASHARO_SERIAL_REDIRECTION2_DEFAULT_ENABLE
 	  Enable serial port output on second UART in edk2 by default. Serial
 	  output limits the performance of edk2's FrontPage.
 
+config EDK2_DASHARO_SERIAL_PORT_TOGGLE
+	bool "Show serial port enable options in Dasharo Serial Port Configuration Menu"
+	depends on EDK2_SERIAL_SUPPORT
+	depends on DASHARO_SERIAL_PORT_TOGGLE
+	default n
+	help
+	  Adds a checkbox per serial port to the Serial Port Configuration
+	  submenu in Dasharo System Features menu. A port that is turned off is
+	  disabled by coreboot, so it is invisible to the firmware and the OS,
+	  and its console redirection is unavailable. Changing the option
+	  requires a reboot.
+
 config EDK2_DASHARO_CPU_CONFIG
 	bool "Enable EDK2 Dasharo CPU Configuration Menu"
 	default n
