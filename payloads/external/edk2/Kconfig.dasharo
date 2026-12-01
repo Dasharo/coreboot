@@ -484,6 +484,16 @@ config EDK2_ENABLE_QUIET_BOOT_FEATURE
 	help
 	  Enables quiet boot option in the TianoCore Payload.
 
+config EDK2_ENABLE_BOOT_ORDER_LOCK_FEATURE
+	bool "Enable boot order lock feature in EDK2 Payload"
+	default n
+	help
+	  Adds the "Lock the Boot Order" option and the "Change Enabled Boot
+	  Options" menu to the Boot Maintenance Manager. When the lock is turned
+	  on, the OS can't modify the BootOrder, BootNext and Boot#### variables.
+	  Boot options taken out of the boot order from the menu are not deleted
+	  and stay available in the One Time Boot menu.
+
 config EDK2_FUM_AUTO_IPXE_BOOT
 	bool "Launch the auto-update sequence in Firmware Update Mode"
 	depends on DASHARO_FIRMWARE_UPDATE_MODE
