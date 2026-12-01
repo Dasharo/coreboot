@@ -32,6 +32,11 @@
 
 #define CAMERA_ENABLEMENT_DEFAULT CAMERA_ENABLED_OPTION
 
+#define SERIAL_PORT_ENABLED_OPTION 1
+#define SERIAL_PORT_DISABLED_OPTION 0
+
+#define SERIAL_PORT_ENABLEMENT_DEFAULT SERIAL_PORT_ENABLED_OPTION
+
 #define BATTERY_START_THRESHOLD_DEFAULT 95
 #define BATTERY_STOP_THRESHOLD_DEFAULT 98
 
@@ -262,6 +267,19 @@ bool set_custom_fan_curves(const struct custom_fan_curves *curves, uint8_t fans_
  *  - false - camera disabled
  */
 bool get_camera_option(void);
+
+/* Looks Dasharo/"SerialPortEnable" (COM0) and "SerialPort2Enable" (COM1)
+ * variables to check if the given serial port should be enabled.
+ *
+ * Arguments:
+ *  - port - zero-based port number, as in the setup menu (0 - COM0, 1 - COM1)
+ *
+ * Result:
+ *  - true - port enabled (also when the variable is missing, the option is
+ *    not supported or the port number is unknown)
+ *  - false - port disabled
+ */
+bool get_serial_port_option(unsigned int port);
 
 /* Looks Dasharo/"EnableWifiBt" variable to check if WiFi and Bluetooth should
  * be enabled.
