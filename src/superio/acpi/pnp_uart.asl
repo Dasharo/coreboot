@@ -18,6 +18,12 @@
  *			device down (required if SUPERIO_UART_PM_REG is defined)
  * SUPERIO_UART_PM_LDN	The logical device number to access the PM_REG
  *			bit (required if SUPERIO_UART_PM_REG is defined)
+ * SUPERIO_UART_HIDE_UNMAPPED
+ *			If defined, an inactive UART with the I/O base set to
+ *			0 is reported as not present in _STA. The OS' PNP core
+ *			activates devices which are present but inactive, so
+ *			firmware that disables a UART has to unmap it too to
+ *			hide it from the OS (optional)
  */
 
 #include "pnp.asl"
@@ -39,7 +45,26 @@ Device (SUPERIO_ID(SER, SUPERIO_UART_LDN)) {
 
 	Method (_STA)
 	{
+#ifdef SUPERIO_UART_HIDE_UNMAPPED
+		ENTER_CONFIG_MODE (SUPERIO_UART_LDN)
+		  If (PNP_DEVICE_ACTIVE) {
+			Local0 = DEVICE_PRESENT_ACTIVE
+		  }
+		  Else
+		  {
+			If ((PNP_IO0_HIGH_BYTE | PNP_IO0_LOW_BYTE) == 0) {
+				Local0 = DEVICE_NOT_PRESENT
+			}
+			Else
+			{
+				Local0 = DEVICE_PRESENT_INACTIVE
+			}
+		  }
+		EXIT_CONFIG_MODE ()
+		Return (Local0)
+#else
 		PNP_GENERIC_STA(SUPERIO_UART_LDN)
+#endif
 	}
 
 	Method (_DIS)
