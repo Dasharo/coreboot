@@ -271,9 +271,10 @@ steps:
       - mkdir -p test-logs
       - export SERIAL_LOG="$${CI_WORKSPACE}/test-logs/qemu-serial.log"
       - |
-        flock -w 60 /var/tmp/ci-locks/qemu.lock \
+        flock -w 3600 -E 75 /var/tmp/ci-locks/qemu.lock \
         task --taskfile .ci/Taskfile.yml ci:test \
-        TEST_CONFIG=${TEST_CONFIG} MANUAL_TESTS_LIST="${MANUAL_TESTS_LIST}"
+        TEST_CONFIG=${TEST_CONFIG} MANUAL_TESTS_LIST="${MANUAL_TESTS_LIST}" \
+        || { rc=$$?; [ $$rc -eq 75 ] && echo "Timed out waiting for another QEMU job (qemu.lock)"; exit $$rc; }
 
 
   - name: test
