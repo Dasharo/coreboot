@@ -167,6 +167,15 @@ config EDK2_DASHARO_OC_WDT_SHOW
 	  Enable watchdog-related options in the Dasharo Chipset Configuration
 	  submenu.
 
+config EDK2_DASHARO_OC_WDT_ENABLE_DEFAULT
+	bool "Enable watchdog by default"
+	depends on EDK2_DASHARO_OC_WDT_SHOW && SOC_INTEL_COMMON_OC_WDT_ENABLE
+	default y
+	help
+	  Makes the chipset watchdog enabled by default in coreboot and EDK2
+	  UEFI Payload. The setting can still be changed in the Dasharo
+	  Chipset Configuration menu.
+
 config EDK2_DASHARO_POWER_CONFIG
 	bool "Enable EDK2 Dasharo Power Configuration Menu"
 	default n

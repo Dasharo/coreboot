@@ -499,13 +499,22 @@ bool is_smm_bwp_permitted(void)
 	return smm_bwp;
 }
 
+static bool watchdog_enable_default(void)
+{
+	/* Without the setup menu option, the Kconfig choice is final. */
+	if (!CONFIG(EDK2_DASHARO_OC_WDT_SHOW))
+		return CONFIG(SOC_INTEL_COMMON_OC_WDT_ENABLE);
+
+	return CONFIG(EDK2_DASHARO_OC_WDT_ENABLE_DEFAULT);
+}
+
 void get_watchdog_config(struct watchdog_config *wdt_cfg)
 {
 	struct region_device rdev;
 	enum cb_err ret = CB_EFI_OPTION_NOT_FOUND;
 	uint32_t size;
 
-	wdt_cfg->wdt_enable = CONFIG(SOC_INTEL_COMMON_OC_WDT_ENABLE);
+	wdt_cfg->wdt_enable = watchdog_enable_default();
 	wdt_cfg->wdt_timeout = CONFIG_SOC_INTEL_COMMON_OC_WDT_TIMEOUT_SECONDS;
 
 	if (!CONFIG(SMMSTORE_V2) || smmstore_lookup_region(&rdev))
@@ -521,7 +530,7 @@ void get_watchdog_config(struct watchdog_config *wdt_cfg)
 	}
 
 	if (ret != CB_SUCCESS || size != sizeof(*wdt_cfg)) {
-		wdt_cfg->wdt_enable = CONFIG(SOC_INTEL_COMMON_OC_WDT_ENABLE);
+		wdt_cfg->wdt_enable = watchdog_enable_default();
 		wdt_cfg->wdt_timeout = CONFIG_SOC_INTEL_COMMON_OC_WDT_TIMEOUT_SECONDS;
 	}
 }
