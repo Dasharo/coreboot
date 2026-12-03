@@ -64,15 +64,16 @@ const char *smbios_mainboard_product_name(void)
 		return CONFIG_MAINBOARD_SMBIOS_PRODUCT_NAME;
 }
 
+static const u8 serial_port_ldns[] = { IT8659E_SP1, IT8659E_SP2 };
+
 /*
  * Disable the Super I/O UARTs turned off in the setup menu. The device nodes
  * are enabled in the devicetree, so clearing the flag here makes pnp_alt_enable()
- * clear the logical device's activate bit, hiding the port from the OS (ACPI
- * _STA is derived from that bit) as well. This runs in ramstage, so the console
- * UART still prints bootblock and romstage output.
+ * clear the logical device's activate bit. The DSDT reports an inactive UART as
+ * not present (SUPERIO_UART_HIDE_INACTIVE), so the OS doesn't see the port. This
+ * runs in ramstage, so the console UART still prints bootblock and romstage
+ * output.
  */
-static const u8 serial_port_ldns[] = { IT8659E_SP1, IT8659E_SP2 };
-
 static void disable_serial_ports(void)
 {
 	if (!CONFIG(DASHARO_SERIAL_PORT_TOGGLE))
