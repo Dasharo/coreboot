@@ -75,8 +75,6 @@ static const u8 serial_port_ldns[] = { IT8659E_SP1, IT8659E_SP2 };
 
 static void disable_serial_ports(void)
 {
-	const u8 *ldns = serial_port_ldns;
-
 	if (!CONFIG(DASHARO_SERIAL_PORT_TOGGLE))
 		return;
 
@@ -86,7 +84,7 @@ static void disable_serial_ports(void)
 		if (get_serial_port_option(i))
 			continue;
 
-		dev = dev_find_slot_pnp(0x2e, ldns[i]);
+		dev = dev_find_slot_pnp(0x2e, serial_port_ldns[i]);
 		if (!dev) {
 			printk(BIOS_WARNING, "COM%u: device not found, can't disable\n", i);
 			continue;
