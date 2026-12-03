@@ -407,7 +407,7 @@ endif # PcdShowMemoryMenu
 ifeq ($(CONFIG_EDK2_DASHARO_NETWORK_BOOT_DEFAULT_ENABLE),y)
 BUILD_STR += --pcd gDasharoSystemFeaturesTokenSpaceGuid.PcdDefaultNetworkBootEnable=TRUE
 endif
-ifeq ($(CONFIG_EDK2_DASHARO_OC_WDT_SHOW),y)
+ifeq ($(CONFIG_EDK2_DASHARO_OC_WDT_ENABLE_DEFAULT),y)
 BUILD_STR += --pcd gDasharoSystemFeaturesTokenSpaceGuid.PcdOcWdtEnableDefault=TRUE
 endif
 ifeq ($(CONFIG_EDK2_DASHARO_OC_WDT_SHOW),y)
