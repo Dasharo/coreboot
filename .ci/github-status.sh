@@ -5,6 +5,25 @@
 
 set -euo pipefail
 
+GITHUB_STATUS_BRANCHES=(dasharo)
+GITHUB_STATUS_EVENTS=(push manual)
+
+in_list() {
+    local _value="$1"
+    shift
+    for _item in "$@"; do
+        [[ "$_value" == "$_item" ]] && return 0
+    done
+    return 1
+}
+
+if [[ -z "${CI_COMMIT_BRANCH:-}" ]] \
+    || ! in_list "${CI_COMMIT_BRANCH:-}" "${GITHUB_STATUS_BRANCHES[@]}" \
+    || ! in_list "${CI_PIPELINE_EVENT:-}" "${GITHUB_STATUS_EVENTS[@]}"; then
+    echo "Not publishing GH status: event '${CI_PIPELINE_EVENT:-}' on branch '${CI_COMMIT_BRANCH:-}' is not allowed (branches: ${GITHUB_STATUS_BRANCHES[*]}; events: ${GITHUB_STATUS_EVENTS[*]})"
+    exit 0
+fi
+
 GITHUB_REPO="${GITHUB_REPO:?}"
 GITHUB_TOKEN="${GITHUB_TOKEN:?}"
 GITHUB_COMMIT_STATUS_TOKEN=${GITHUB_TOKEN:?} # Replace with dedicated one
