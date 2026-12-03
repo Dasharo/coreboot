@@ -27,9 +27,9 @@ matrix:
       TEST_CONFIG: ".ci/devices/qemu.json"
       MANUAL_TESTS_LIST: ".ci/test_lists/qemu.txt"
       QEMU: "true"
-      # Print the coreboot log on serial, so qemu-serial.log shows where
-      # a boot stops
-      CONFIG_EXTRA: "CONFIG_DEFAULT_CONSOLE_LOGLEVEL_7=y"
+      # Print the coreboot and edk2 debug logs on serial, so
+      # qemu-serial.log shows where a boot stops. Space-separated.
+      CONFIG_EXTRA: "CONFIG_DEFAULT_CONSOLE_LOGLEVEL_7=y CONFIG_EDK2_DEBUG=y CONFIG_EDK2_CBMEM_LOGGING=n"
 
       # Novacustom
     - BOARD: "v540tnx"
