@@ -268,6 +268,8 @@ steps:
       - mkdir -p /srv/nfs/disk-images /var/tmp/ci-locks
       - mount -t nfs -o nolock,ro "$${NFS_IP}":/srv/nfs/disk-images /srv/nfs/disk-images
       - mountpoint -q /srv/nfs/disk-images
+      - mkdir -p test-logs
+      - export SERIAL_LOG="$${CI_WORKSPACE}/test-logs/qemu-serial.log"
       - |
         flock -w 60 /var/tmp/ci-locks/qemu.lock \
         task --taskfile .ci/Taskfile.yml ci:test \
@@ -295,6 +297,38 @@ steps:
         task --taskfile .ci/Taskfile.yml ci:test \
         TEST_CONFIG=${TEST_CONFIG} MANUAL_TESTS_LIST="${MANUAL_TESTS_LIST}" \
         QEMU="${QEMU}"
+
+
+  # test-logs is removed by cleanup, keep a copy on NFS for debugging
+  - name: upload-test-logs
+    image: git.3mdeb.com/dasharo/osfv-qemu-ci:latest
+    pull: true
+    privileged: true # for mount
+    failure: ignore
+    environment:
+      NFS_IP:
+        from_secret: OSFV_NFS_IP
+      NFS_LOGS_EXPORT: /srv/nfs/logs
+      NFS_LOGS_DIR: coreboot-ci
+    # NFS space is limited: upload only when something failed, or when
+    # requested with UPLOAD_TEST_LOGS=true on a manual pipeline
+    when:
+      - status: [failure]
+        matrix:
+          TEST_CONFIG: "**/?*"
+      - status: [success]
+        matrix:
+          TEST_CONFIG: "**/?*"
+        evaluate: 'UPLOAD_TEST_LOGS == "true"'
+    commands:
+      - '[ -d test-logs ] || { echo "No test-logs, nothing to upload"; exit 0; }'
+      - mkdir -p /mnt/ci-logs
+      - mount -t nfs -o nolock "$${NFS_IP}:$${NFS_LOGS_EXPORT}" /mnt/ci-logs
+      - DEST="$${NFS_LOGS_DIR}/$${CI_REPO_NAME}/$${CI_PIPELINE_NUMBER}-${BOARD}"
+      - mkdir -p "/mnt/ci-logs/$${DEST}"
+      - cp -r test-logs/. "/mnt/ci-logs/$${DEST}/"
+      - umount /mnt/ci-logs
+      - echo "Test logs at <logs NFS>:$${NFS_LOGS_EXPORT}/$${DEST}"
 
 
   - name: report
