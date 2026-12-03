@@ -27,6 +27,9 @@ matrix:
       TEST_CONFIG: ".ci/devices/qemu.json"
       MANUAL_TESTS_LIST: ".ci/test_lists/qemu.txt"
       QEMU: "true"
+      # Print the coreboot log on serial, so qemu-serial.log shows where
+      # a boot stops
+      CONFIG_EXTRA: "CONFIG_DEFAULT_CONSOLE_LOGLEVEL_7=y"
 
       # Novacustom
     - BOARD: "v540tnx"
@@ -247,7 +250,8 @@ steps:
       - |
         task --taskfile .ci/Taskfile.yml ci:build-coreboot \
         BOARD="${BOARD}" HOSTPATH="$${HOSTPATH}" \
-        EDK2_REPO="${EDK2_REPO}" EDK2_REV="${EDK2_REV}"
+        EDK2_REPO="${EDK2_REPO}" EDK2_REV="${EDK2_REV}" \
+        CONFIG_EXTRA="${CONFIG_EXTRA}"
 
   - name: test-qemu
     image: git.3mdeb.com/dasharo/osfv-qemu-ci:latest

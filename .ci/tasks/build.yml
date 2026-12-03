@@ -50,6 +50,7 @@ tasks:
       CONFIG_OVERRIDES: |
         {{if .EDK2_REPO}}CONFIG_EDK2_REPOSITORY="{{.EDK2_REPO}}"{{end}}
         {{if .EDK2_REV}}CONFIG_EDK2_TAG_OR_REV="{{.EDK2_REV}}"{{end}}
+        {{if .CONFIG_EXTRA}}{{.CONFIG_EXTRA}}{{end}}
 
     cmds:
       - rm -rf {{.HOSTPATH}} build *.cap
