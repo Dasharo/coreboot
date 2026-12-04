@@ -7,6 +7,7 @@ set -euo pipefail
 
 GITHUB_STATUS_BRANCHES=(dasharo)
 GITHUB_STATUS_EVENTS=(push manual)
+GITHUB_STATUS_JOBS=(ec blobs build test-qemu test)
 
 in_list() {
     local _value="$1"
@@ -78,11 +79,11 @@ cmd_publish() {
         .workflows[]
         | select(.environ.BOARD == $board)
         | .children[]
-        | select(.name | test("^(report|cleanup)") | not)
+        | select(.name | IN($ARGS.positional[]) | not)
         | [.name, .state, .pid]
         | @tsv
     '
-    _child_jobs=$(jq -r --arg board "$BOARD" "$jq_filter" <<< "$_pipeline")
+    _child_jobs=$(jq -r --arg board "$BOARD" "$jq_filter" --args "${GITHUB_STATUS_JOBS[@]}" <<< "$_pipeline")
 
     _overall="success"
     local _state
