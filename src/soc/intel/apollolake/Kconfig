@@ -200,6 +200,14 @@ config C_ENV_BOOTBLOCK_SIZE
 	hex
 	default 0x8000
 
+# The default reserves 3 KiB of the 32 KiB for .init, which takes less than
+# 1 KiB here. Leave the rest to the bootblock. This is close to where .init
+# went before its address was fixed, and still leaves room for .id below
+# 0xffffff80.
+config X86_BOOTBLOCK_EARLY_INIT_BASE
+	hex
+	default 0xfffffb80
+
 config ROMSTAGE_ADDR
 	hex
 	default 0xfef20000

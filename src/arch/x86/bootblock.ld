@@ -21,15 +21,15 @@ ap_sipi_vector_in_rom = (_start16bit >> 12) & 0xff;
  * Keep the start address independent of section sizes. LLD cannot resolve the
  * circular dependency when both .text and .init are positioned using their
  * final sizes. SIPI entry points require 4 KiB alignment; otherwise reserve
- * the last 3 KiB below the fixed metadata for early assembly.
- *
- * TODO: Make EARLY_INIT_BASE configurable if a future platform needs a
- * different amount of space for early assembly.
+ * the last 3 KiB below the fixed metadata for early assembly by default.
+ * Platforms that need the space for the rest of the bootblock can move it up
+ * with X86_BOOTBLOCK_EARLY_INIT_BASE.
  */
+#define EARLY_INIT_BASE CONFIG_X86_BOOTBLOCK_EARLY_INIT_BASE
+
 #if CONFIG(SIPI_VECTOR_IN_ROM)
-#define EARLY_INIT_BASE 0xfffff000
-#else
-#define EARLY_INIT_BASE 0xfffff400
+_bogus5 = ASSERT((EARLY_INIT_BASE & 0xfff) == 0,
+	"X86_BOOTBLOCK_EARLY_INIT_BASE must be 4 KiB aligned with SIPI_VECTOR_IN_ROM");
 #endif
 
 SECTIONS {

@@ -427,6 +427,22 @@ config SOC_PHYSICAL_ADDRESS_WIDTH
 	  If not set, both CPU and SoC physical address width are
 	  assume to be the same.
 
+config X86_BOOTBLOCK_EARLY_INIT_BASE
+	hex
+	default 0xfffff000 if SIPI_VECTOR_IN_ROM
+	default 0xfffff400
+	depends on ARCH_X86
+	help
+	  Address of the bootblock's .init section (the early assembly), which
+	  everything else in the bootblock is placed below. The default leaves
+	  3 KiB below the fixed metadata at the top of 4 GiB, or 4 KiB with
+	  SIPI_VECTOR_IN_ROM, which needs .init 4 KiB aligned.
+
+	  Platforms with a small fixed-size bootblock can move it up to give the
+	  rest of the bootblock more room. .init must still end below the .id
+	  section, which ends at 0xffffff80, and below the EC firmware pointer if
+	  there is one. The linker reports an overlap if it does not.
+
 config X86_BOOTBLOCK_EXTRA_PROGRAM_SZ
 	int
 	default 1024 if CHROMEOS
