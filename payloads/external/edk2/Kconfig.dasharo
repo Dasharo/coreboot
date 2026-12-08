@@ -4,7 +4,7 @@ config EDK2_REPOSITORY
 	default "https://github.com/Dasharo/edk2"
 
 config EDK2_TAG_OR_REV
-	default "994cdd4513398011a50d8585055b604c1f6039ef"
+	default "32ed9700120ee2129eb7ad5b8a91011a35eab74c"
 
 if EDK2_USE_EDK2_PLATFORMS
 
