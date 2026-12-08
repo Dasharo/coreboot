@@ -7,6 +7,10 @@ defconfig
 .xcompile
 .ccwrap
 build/
+/ec.rom
+/*.cap
+/test-logs/
+/osfv/
 coreboot-builds/
 coreboot-builds*/
 generated/
