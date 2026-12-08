@@ -24,10 +24,11 @@ function die { # $1: msg
 function cmd_clone {
     [[ -n "$BLOB_REF" ]] || die "BLOB_REF required for BLOB_METHOD=clone"
     url="$BLOB_URL"
-    if [ -n "$BLOB_TOKEN" ]; then
-        token="${!BLOB_TOKEN}"
-        [[ -n "$token" ]] || die "variable BLOB_TOKEN is empty or unset"
-        url="${url/#https:\/\//https://ci:${token}@}"
+    if [ -n "${BLOB_TOKEN:-}" ]; then
+        url="${url/#https:\/\//https://ci:${BLOB_TOKEN}@}"
+    else
+        url="${url/#https:\/\/git.3mdeb.com\//ssh://git@git.3mdeb.com:2222/}"
+        export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new"
     fi
 
     mkdir -p "$BLOB_PATH"
