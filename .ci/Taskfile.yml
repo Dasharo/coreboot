@@ -9,13 +9,27 @@ vars:
     sh: git rev-parse --show-toplevel
 
 includes:
-  build: tasks/build.yml
-  blobs: tasks/blobs.yml
-  test: tasks/test.yml
-  image: tasks/image.yml
-  report: tasks/report.yml
-  checks: tasks/checks.yml
-  upstream: tasks/upstream.yml
+  build:
+    taskfile: tasks/build.yml
+    internal: true
+  blobs:
+    taskfile: tasks/blobs.yml
+    internal: true
+  test:
+    taskfile: tasks/test.yml
+    internal: true
+  image:
+    taskfile: tasks/image.yml
+    internal: true
+  report:
+    taskfile: tasks/report.yml
+    internal: true
+  checks:
+    taskfile: tasks/checks.yml
+    internal: true
+  upstream:
+    taskfile: tasks/upstream.yml
+    internal: true
 
 tasks:
   ci:check:
