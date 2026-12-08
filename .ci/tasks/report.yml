@@ -4,23 +4,34 @@
 
 version: '3'
 
+includes:
+  docker: common/docker-run.yml
+
 tasks:
   init:
     desc: Create CI result object on GH
     internal: true
     requires:
       vars: [BOARD]
-    env:
-      BOARD: '{{.BOARD}}'
     cmds:
-      - bash github-status.sh init
+      - task: docker:run
+        vars:
+          IMAGE: '{{.CI_IMAGE}}'
+          VOLUMES: '{{.REPO_ROOT}}:{{.REPO_ROOT}}'
+          WORKDIR: '{{.REPO_ROOT}}'
+          COMMAND: bash .ci/github-status.sh init
+          ENV: 'BOARD={{.BOARD}},GITHUB_REPO={{.GITHUB_REPO}},GITHUB_TOKEN={{.GITHUB_TOKEN}},CI_COMMIT_SHA={{.CI_COMMIT_SHA}},CI_PIPELINE_URL={{.CI_PIPELINE_URL}}'
 
   publish:
     desc: Publish CI results of this workflow to GH
     internal: true
     requires:
       vars: [BOARD]
-    env:
-      BOARD: '{{.BOARD}}'
     cmds:
-      - bash github-status.sh publish
+      - task: docker:run
+        vars:
+          IMAGE: '{{.CI_IMAGE}}'
+          VOLUMES: '{{.REPO_ROOT}}:{{.REPO_ROOT}}'
+          WORKDIR: '{{.REPO_ROOT}}'
+          COMMAND: bash .ci/github-status.sh publish
+          ENV: 'BOARD={{.BOARD}},GITHUB_REPO={{.GITHUB_REPO}},GITHUB_TOKEN={{.GITHUB_TOKEN}},CI_COMMIT_SHA={{.CI_COMMIT_SHA}},CI_PIPELINE_URL={{.CI_PIPELINE_URL}},WOODPECKER_TOKEN={{.WOODPECKER_TOKEN}},CI_SYSTEM_URL={{.CI_SYSTEM_URL}},CI_REPO={{.CI_REPO}},CI_PIPELINE_NUMBER={{.CI_PIPELINE_NUMBER}}'
