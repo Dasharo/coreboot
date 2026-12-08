@@ -18,7 +18,7 @@ tasks:
       - rm -rf osfv
       - |
         git clone --depth 1 --recurse-submodules --branch develop \
-        https://ci:$GITEA_TOKEN@git.3mdeb.com/Dasharo/open-source-firmware-validation.git \
+        https://${GITEA_TOKEN:+ci:${GITEA_TOKEN}@}git.3mdeb.com/Dasharo/open-source-firmware-validation.git \
         osfv
 
   main:
@@ -30,6 +30,6 @@ tasks:
     cmds:
       - |
         DEVICE={{.REPO_ROOT}}/{{.TEST_CONFIG}} REPEATS=1 LOGS_DIR={{.REPO_ROOT}}/test-logs \
-        OSFV_ROMS_DIR={{.REPO_ROOT}}/build QEMU="${QEMU}" \
+        OSFV_ROMS_DIR={{.REPO_ROOT}}/build QEMU='{{.QEMU}}' \
         {{if .MANUAL_TESTS_LIST}}MANUAL_TESTS_LIST={{.REPO_ROOT}}/{{.MANUAL_TESTS_LIST}}{{end}} \
         task -t osfv/.ci/Taskfile.yml -d osfv ci:stability-device;
