@@ -67,6 +67,19 @@ tasks:
       - task: test:clone
       - task: test:main
 
+  ci:board:
+    desc: Run blobs, EC, coreboot build and tests for BOARD as build_and_test does, selected by the matrix vars given
+    requires:
+      vars: [BOARD]
+    cmds:
+      - task: ci:blobs
+        if: '{{not (empty .BLOBS)}}'
+      - task: ci:build-ec
+        if: '{{not (or (empty .EC_BOARD_VENDOR) (empty .EC_BOARD_MODEL))}}'
+      - task: ci:build-coreboot
+      - task: ci:test
+        if: '{{not (empty .TEST_CONFIG)}}'
+
   ci:image:build:
     desc: Build the CI image, tagged with a UTC timestamp and latest
     cmds:
@@ -76,6 +89,11 @@ tasks:
     desc: Build and push the CI image
     cmds:
       - task: image:release
+
+  ci:image:push:
+    desc: Push both tags of the CI image
+    cmds:
+      - task: image:push
 
   ci:report:init:
     desc: Create CI result object on GH
