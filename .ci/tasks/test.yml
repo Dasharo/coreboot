@@ -12,6 +12,7 @@ tasks:
 # TODO change OSFV branch to develop or a constant revision once required changes are merged
   clone:
     desc: Clone OSFV
+    internal: true
     dir: '{{.REPO_ROOT}}'
     cmds:
       - rm -rf osfv
@@ -22,6 +23,7 @@ tasks:
 
   main:
     desc: Test build firmware
+    internal: true
     dir: '{{.REPO_ROOT}}'
     requires:
       vars: [TEST_CONFIG]

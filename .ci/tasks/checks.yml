@@ -10,7 +10,8 @@ vars:
 
 tasks:
   auth-origin:
-    desc: Point the origin remote at an authenticated clone URL
+    desc: Point the origin remote at CI_REPO_CLONE_URL with GITEA_TOKEN, when both are given
+    internal: true
     dir: '{{.REPO_ROOT}}'
     requires:
       vars: [CI_REPO_CLONE_URL, GITEA_TOKEN]
@@ -19,6 +20,7 @@ tasks:
 
   upstream-status:
     desc: Check Upstream-Status tags of commits since the base release
+    internal: true
     dir: '{{.REPO_ROOT}}'
     cmds:
       - task: auth-origin
@@ -26,18 +28,21 @@ tasks:
 
   lint-stable:
     desc: Standard coreboot lint tests
+    internal: true
     dir: '{{.REPO_ROOT}}'
     cmds:
       - util/lint/lint lint-stable
 
   lint-extended:
     desc: Extended coreboot lint tests
+    internal: true
     dir: '{{.REPO_ROOT}}'
     cmds:
       - util/lint/lint lint-extended
 
   defconfigs:
     desc: Verify Dasharo defconfigs are up-to-date
+    internal: true
     dir: '{{.REPO_ROOT}}'
     cmds:
       - |
@@ -50,12 +55,14 @@ tasks:
 
   capsule-lint:
     desc: Verify update capsule settings in defconfigs
+    internal: true
     dir: '{{.REPO_ROOT}}'
     cmds:
       - .ci/capsule-lint.sh
 
   commit-signatures:
     desc: Reject unsigned commits and commits signed by Gitea
+    internal: true
     dir: '{{.REPO_ROOT}}'
     cmds:
       - task: auth-origin
@@ -63,6 +70,9 @@ tasks:
 
   tag-annotated:
     desc: Verify the pushed tag is annotated
+    internal: true
+    requires:
+      vars: [CI_COMMIT_TAG]
     cmds:
       - task: fetch-tags
       - |
@@ -83,6 +93,9 @@ tasks:
 
   tag-signed:
     desc: Verify the pushed tag is signed
+    internal: true
+    requires:
+      vars: [CI_COMMIT_TAG]
     cmds:
       - |
         set -euo pipefail
@@ -98,6 +111,7 @@ tasks:
 
   tag-capsule-versioning:
     desc: Verify capsule version transitions between the tag and its predecessor
+    internal: true
     dir: '{{.REPO_ROOT}}'
     requires:
       vars: [CI_COMMIT_TAG]
@@ -106,6 +120,7 @@ tasks:
 
   ucode-checkout:
     desc: Check out the latest ucode submodule
+    internal: true
     dir: '{{.REPO_ROOT}}'
     cmds:
       - |
@@ -114,6 +129,7 @@ tasks:
 
   ucode-up-to-date:
     desc: Check whether the Intel µcode submodule is up to date
+    internal: true
     dir: '{{.REPO_ROOT}}'
     cmds:
       - task: ucode-checkout
@@ -132,6 +148,7 @@ tasks:
 
   ucode-update:
     desc: Update the Intel µcode submodule on a new branch and open a pull request
+    internal: true
     dir: '{{.REPO_ROOT}}'
     requires:
       vars: [GITEA_TOKEN, CI_FORGE_URL, CI_REPO, CI_REPO_CLONE_URL, CI_COMMIT_BRANCH]
