@@ -7,6 +7,7 @@ version: '3'
 tasks:
   init:
     desc: Create CI result object on GH
+    internal: true
     requires:
       vars: [BOARD]
     env:
@@ -16,6 +17,7 @@ tasks:
 
   publish:
     desc: Publish CI results of this workflow to GH
+    internal: true
     requires:
       vars: [BOARD]
     env:

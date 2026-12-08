@@ -11,6 +11,7 @@ vars:
 tasks:
   pull:
     desc: Pull&Push upstream main to the mirror
+    internal: true
     dir: '{{.REPO_ROOT}}'
     requires:
       vars: [GITEA_TOKEN, CI_REPO]

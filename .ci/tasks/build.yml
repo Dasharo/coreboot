@@ -14,6 +14,7 @@ vars:
 tasks:
   ec:
     desc: Build EC
+    internal: true
     dir: '{{.REPO_ROOT}}'
     requires:
       vars: [EC_BOARD_VENDOR, EC_BOARD_MODEL, HOSTPATH]
@@ -36,7 +37,8 @@ tasks:
 
 
   main:
-    desc: Build coreboot with build.sh for BOARD
+    desc: Build coreboot with build.sh for BOARD, in HOSTPATH when set
+    internal: true
     dir: '{{.REPO_ROOT}}'
     requires:
       vars: [BOARD, HOSTPATH]

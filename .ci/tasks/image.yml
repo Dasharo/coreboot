@@ -8,6 +8,7 @@ includes:
   image:
     taskfile: common/docker-image.yml
     dir: ../..
+    internal: true
     vars:
       IMAGE_NAME: git.3mdeb.com/dasharo/coreboot-build-ci
       DOCKERFILE: .ci/Dockerfile
@@ -20,18 +21,21 @@ vars:
 tasks:
   build:
     desc: Build the CI image, tagged with a UTC timestamp and latest
+    internal: true
     cmds:
       - task: image:build
         vars: {TAGS: 'latest,{{.BUILD_TAG}}'}
 
   release:
     desc: Build and push the CI image
+    internal: true
     cmds:
       - task: image:build-push
         vars: {TAGS: 'latest,{{.RELEASE_TAG}}'}
 
   push:
     desc: Push both tags of the CI image
+    internal: true
     cmds:
       - task: image:push
         vars: {TAGS: 'latest,{{.BUILD_TAG}}'}

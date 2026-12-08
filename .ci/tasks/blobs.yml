@@ -28,6 +28,7 @@ vars:
 tasks:
   main:
     desc: Download blobs
+    internal: true
     requires:
       vars: [BLOBS]
     cmds:
@@ -37,6 +38,7 @@ tasks:
         vars:
           NAME: '{{.ITEM}}'
   fetch:
+    internal: true
     vars:
       BLOB:
         ref: index .BLOBS_LIST .NAME
