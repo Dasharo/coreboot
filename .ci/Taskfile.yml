@@ -7,6 +7,7 @@ version: '3'
 vars:
   REPO_ROOT:
     sh: git rev-parse --show-toplevel
+  CI_IMAGE: git.3mdeb.com/dasharo/coreboot-build-ci:latest
 
 includes:
   build: tasks/build.yml
