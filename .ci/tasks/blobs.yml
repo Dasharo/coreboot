@@ -4,6 +4,9 @@
 
 version: '3'
 
+includes:
+  docker: common/docker-run.yml
+
 vars:
   BLOBS_LIST:
     map:
@@ -12,15 +15,18 @@ vars:
         url: https://git.3mdeb.com/Dasharo/novacustom-blobs.git
         ref: 33612cfaa9d21f8048a5f1e7716da3129df0d225
         path: 3rdparty/blobs/mainboard
-        token: NCM_BLOBS_TOKEN
+        token: '{{.NCM_BLOBS_TOKEN}}'
+        access: NCM_BLOBS_TOKEN
       phoenix_am5:
         method: cmd_get_unzip
         url: '{{.PHOENIX_AM5_BLOBS_URL}}'
         path: 3rdparty/blobs/soc/amd/PhoenixAM5
+        access: PHOENIX_AM5_BLOBS_URL
       turin:
         method: cmd_get_unzip
         url: '{{.TURIN_BLOBS_URL}}'
         path: 3rdparty/blobs/soc/amd/Turin
+        access: TURIN_BLOBS_URL
 
 # Blob ref can be overriden per-platform in the woodpecker config
 # with an environment variable called "BLOB_REF_<name>", e.g. BLOB_REF_novacustom=<sha>
@@ -42,12 +48,19 @@ tasks:
     vars:
       BLOB:
         ref: index .BLOBS_LIST .NAME
-    env:
-      BLOB_NAME: '{{.NAME}}'
-      BLOB_METHOD: '{{.BLOB.method}}'
-      BLOB_URL: '{{.BLOB.url}}'
-      BLOB_REF: '{{.BLOB.ref}}'
-      BLOB_PATH: '{{.BLOB.path}}'
-      BLOB_TOKEN: '{{.BLOB.token | default ""}}'
+      REF_OVERRIDE:
+        sh: printenv BLOB_REF_{{.NAME}} || true
+      REPO_ROOT:
+        sh: git rev-parse --show-toplevel
+      SSH: '{{and (eq .BLOB.method "clone") (not .BLOB.token)}}'
+    preconditions:
+      - sh: '{{if index . .BLOB.access}}true{{else if eq .BLOB.method "clone"}}[ -S "${SSH_AUTH_SOCK:-}" ] || [ -d "$HOME/.ssh" ]{{else}}false{{end}}'
+        msg: '{{.BLOB.access}} is required to fetch the {{.NAME}} blobs{{if eq .BLOB.method "clone"}} (or SSH access: an agent or ~/.ssh){{end}}, pass it as an env var or {{.BLOB.access}}=... after the task name'
     cmds:
-    - bash blobs.sh
+      - task: docker:run
+        vars:
+          IMAGE: '{{.CI_IMAGE}}'
+          WORKDIR: '{{.REPO_ROOT}}'
+          COMMAND: bash .ci/blobs.sh
+          VOLUMES: '{{.REPO_ROOT}}:{{.REPO_ROOT}}{{if eq .SSH "true"}},{{.HOME}}/.ssh:{{.HOME}}/.ssh:ro,/etc/passwd:/etc/passwd:ro,/etc/group:/etc/group:ro{{if .SSH_AUTH_SOCK}},{{.SSH_AUTH_SOCK}}:/tmp/ssh-agent.sock{{end}}{{end}}'
+          ENV: 'BLOB_NAME={{.NAME}},BLOB_METHOD={{.BLOB.method}},BLOB_URL={{.BLOB.url}},BLOB_REF={{.REF_OVERRIDE | default .BLOB.ref}},BLOB_PATH={{.BLOB.path}},BLOB_TOKEN={{.BLOB.token | default ""}}{{if and (eq .SSH "true") .SSH_AUTH_SOCK}},SSH_AUTH_SOCK=/tmp/ssh-agent.sock{{end}}'
