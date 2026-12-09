@@ -1,17 +1,16 @@
 ## SPDX-License-Identifier: GPL-2.0-only
 
-# 2026.2 - Last commit of February 2026
+# 2026.11 - Last commit of November 2026
 # When updating, change the name both here and in payloads/external/iPXE/Kconfig
 
-# Temporarily Dasharo fork is used until i225/i226 and i219 native support is merged.
-STABLE_COMMIT_ID=ad8cbcee950840547f87394179a7e712e1c3c06f
+STABLE_COMMIT_ID=2a565762995e8c9267d9b883d257d79454b1adfa
 
 TAG-$(CONFIG_IPXE_MASTER)=origin/master
 TAG-$(CONFIG_IPXE_STABLE)=$(STABLE_COMMIT_ID)
 
 project_name=iPXE
 project_dir=ipxe
-project_git_repo=https://github.com/Dasharo/ipxe.git
+project_git_repo=https://github.com/ipxe/ipxe.git
 
 unexport KCONFIG_AUTOHEADER
 unexport KCONFIG_AUTOCONFIG
