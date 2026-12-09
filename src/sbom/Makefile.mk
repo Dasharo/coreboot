@@ -131,7 +131,10 @@ ifneq ($(CONFIG_SBOM_ME),y)
 swid-files-y += $(build-dir)/intel-me.json
 endif
 endif
-swid-files-$(CONFIG_SBOM_PAYLOAD) += $(if $(CONFIG_SBOM_PAYLOAD_GENERATE),$(payload-swid),$(if $(CONFIG_PAYLOAD_EDK2),$(payload-swid),$(CONFIG_SBOM_PAYLOAD_PATH)))
+ifeq ($(CONFIG_PAYLOAD_LINUX)$(CONFIG_ARCH_X86),yy)
+payload-linux-swid := $(build-dir)/payload-linux.json
+endif
+swid-files-$(CONFIG_SBOM_PAYLOAD) += $(if $(CONFIG_SBOM_PAYLOAD_GENERATE),$(payload-swid),$(if $(CONFIG_PAYLOAD_EDK2),$(payload-swid),$(if $(payload-linux-swid),$(payload-linux-swid),$(CONFIG_SBOM_PAYLOAD_PATH))))
 swid-files-$(CONFIG_SBOM_EDK2_PLATFORMS) += $(if $(CONFIG_SBOM_EDK2_PLATFORMS_GENERATE),$(build-dir)/payload-edk2-platforms.json,$(CONFIG_SBOM_EDK2_PLATFORMS_PATH))
 swid-files-$(CONFIG_SBOM_INTEL_MICROCODE) += $(foreach ucode,$(filter 3rdparty/intel-microcode/intel-ucode/%, $(cpu_microcode_bins)),$(call intel-ucode-swids,$(ucode)))
 swid-files-$(CONFIG_SBOM_AMD_MICROCODE) += $(foreach ucode,$(amd_microcode_bins),$(build-dir)/amd-microcode-$(basename $(notdir $(ucode))).json)
@@ -1007,6 +1010,26 @@ $(payload-swid): $(payload-swid-template) | $(build-dir) $(build-dir)/goswid $(p
 			--name "$(notdir $(CONFIG_PAYLOAD_FILE))" \
 			--hash "$$(sha256sum "$(CONFIG_PAYLOAD_FILE)" | cut -d' ' -f1)"; \
 	fi
+endif
+
+# A Linux payload (PAYLOAD_LINUX) has no tag coreboot could generate: it comes
+# from SBOM_PAYLOAD_PATH, written by whoever builds the kernel and initramfs
+# (e.g. Heads). cbfstool converts the bzImage, initramfs and command line into
+# a single payload file(SELF) stored as the payload, so no build input carries
+# the hash of what the image holds. Convert them the same way, with the
+# compression and options the payload is added with, in a scratch CBFS and
+# record the hash of that SELF, so the tag can be checked against the payload
+# file in the image.
+ifneq ($(payload-linux-swid),)
+$(payload-linux-swid): $(CONFIG_SBOM_PAYLOAD_PATH) $(CONFIG_PAYLOAD_FILE) $(call strip_quotes,$(CONFIG_LINUX_INITRD)) | $(build-dir) $(build-dir)/goswid $(CBFSTOOL)
+	set -e; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	$(CBFSTOOL) $$tmp/payload.rom create -m x86 -s $(CONFIG_ROM_SIZE) >/dev/null; \
+	$(CBFSTOOL) $$tmp/payload.rom add-payload -f $(CONFIG_PAYLOAD_FILE) -n payload \
+		-c $(CBFS_PAYLOAD_COMPRESS_FLAG) $(ADDITIONAL_PAYLOAD_CONFIG); \
+	$(CBFSTOOL) $$tmp/payload.rom extract -U -n payload -f $$tmp/payload.self >/dev/null; \
+	$(build-dir)/goswid add-payload-file -i $(CONFIG_SBOM_PAYLOAD_PATH) -o $@ \
+		--name "$(CONFIG_CBFS_PREFIX)/payload" \
+		--hash "$$(sha256sum $$tmp/payload.self | cut -d' ' -f1)"
 endif
 
 ## Standalone SBOM regeneration target
