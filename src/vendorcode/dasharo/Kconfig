@@ -26,5 +26,19 @@ config DASHARO_FIRMWARE_UPDATE_MODE
 	  Enables Frimware Update Flow in coreboot and shows the FUM option in
 	  Dasharo menu.
 
+config DASHARO_DMA_PROTECTION_DEFAULT_ENABLE
+	bool "Enable IOMMU DMA protection by default"
+	depends on ENABLE_EARLY_DMA_PROTECTION && !EDK2_DASHARO_SECURITY_OPTIONS
+	default n
+	help
+	  Enables the early VT-d DMA protection by default for payloads
+	  without the Dasharo Security Options menu, e.g. a LinuxBoot or
+	  Heads payload. The protection then stays on unless an EFI variable
+	  store says otherwise. The payload must be IOMMU aware and disable
+	  the protected memory regions itself, otherwise I/O devices will
+	  not be able to perform DMA.
+
+	  The EDK2 payload uses EDK2_DASHARO_IOMMU_DEFAULT_ENABLE instead.
+
 endmenu
 
