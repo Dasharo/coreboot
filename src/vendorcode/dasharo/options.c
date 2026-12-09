@@ -289,7 +289,9 @@ bool dma_protection_enabled(void)
 		bool iommu_handoff;
 	} __packed iommu_var;
 	uint32_t size;
-	const bool default_state = CONFIG(EDK2_DASHARO_IOMMU_DEFAULT_ENABLE);
+	const bool default_state = CONFIG(PAYLOAD_EDK2) ?
+				   CONFIG(EDK2_DASHARO_IOMMU_DEFAULT_ENABLE) :
+				   CONFIG(ENABLE_EARLY_DMA_PROTECTION);
 
 	if (!CONFIG(SMMSTORE_V2) || smmstore_lookup_region(&rdev))
 		return default_state;
