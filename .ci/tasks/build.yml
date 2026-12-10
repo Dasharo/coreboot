@@ -47,6 +47,9 @@ tasks:
       # E.g. iPXE is not today when this comment is written
       EDK2_REPO: '{{.EDK2_REPO}}'
       EDK2_REV: '{{.EDK2_REV}}'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: 'url.https://ci:{{.GITEA_TOKEN}}@git.3mdeb.com/Dasharo/.insteadOf'
+      GIT_CONFIG_VALUE_0: 'https://github.com/Dasharo/'
       CONFIG_OVERRIDES: |
         {{if .EDK2_REPO}}CONFIG_EDK2_REPOSITORY="{{.EDK2_REPO}}"{{end}}
         {{if .EDK2_REV}}CONFIG_EDK2_TAG_OR_REV="{{.EDK2_REV}}"{{end}}
