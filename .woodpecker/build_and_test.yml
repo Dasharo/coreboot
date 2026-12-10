@@ -4,14 +4,31 @@
 
 when:
   - branch: dasharo
-    event: [pull_request, push, manual]
-  - branch:  woodpecker-build-test-ci
-    event: [manual]
-  - event: tag
+    event: [push, manual]
+  - branch: dasharo
+    event: [pull_request]
+    path:
+      - '.ci/blobs.sh'
+      - '.ci/devices/*'
+      - '.ci/Taskfile.yml'
+      - '.ci/tasks/blobs.yml'
+      - '.ci/tasks/build.yml'
+      - '.ci/tasks/test.yml'
+      - '.ci/test_lists/*'
+      - '.gitmodules'
+      - '.woodpecker/build_and_test.yml'
+      - '3rdparty/**'
+      - 'build.sh'
+      - 'capsule.sh'
+      - 'configs/*'
+      - 'Makefile*'
+      - 'payloads/**'
+      - 'src/**'
+      - 'tests/**'
+      - 'util/**'
+  - event: [manual, tag]
   - event: push
     branch: rebase/dasharo/rebased/**
-  - event: push
-    path: ['.woodpecker/build_and_test.yml', 'build.sh', '.ci/tasks/build.yml']
 
 labels:
   network: ${NETWORK} # must be set to "office" to run tests on hardware
