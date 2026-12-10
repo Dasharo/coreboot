@@ -45,6 +45,12 @@ repos:
         language: system
         files: ^configs/config\.
         pass_filenames: false
+      - id: capsule-lint
+        name: Verify update capsule settings in defconfigs
+        entry: task --taskfile .ci/Taskfile.yml ci:check CHECK=capsule-lint
+        language: system
+        files: ^configs/config\.
+        pass_filenames: false
       - id: coreboot_lint
         name: Runs coreboot lint-stable linter checks
         entry: util/lint/lint lint-stable
