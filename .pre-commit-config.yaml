@@ -39,6 +39,12 @@ repos:
 
   - repo: local
     hooks:
+      - id: defconfigs
+        name: Verify Dasharo defconfigs are up-to-date
+        entry: task --taskfile .ci/Taskfile.yml ci:check CHECK=defconfigs
+        language: system
+        files: ^configs/config\.
+        pass_filenames: false
       - id: coreboot_lint
         name: Runs coreboot lint-stable linter checks
         entry: util/lint/lint lint-stable
