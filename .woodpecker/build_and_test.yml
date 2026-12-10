@@ -230,6 +230,8 @@ steps:
       CCACHE_MAXSIZE: 50G
       GITHUB_TOKEN:
         from_secret: CONTENT_STATUSES_CI_TOKEN
+      GITEA_TOKEN:
+        from_secret: GITEA_BUILDER_TOKEN_REPO_READ
     when:
       - matrix:
           BOARD: "?*"
