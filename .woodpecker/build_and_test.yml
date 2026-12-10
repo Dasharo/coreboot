@@ -4,10 +4,11 @@
 
 when:
   - branch: dasharo
-    event: [pull_request, push, manual]
-  - branch:  woodpecker-build-test-ci
-    event: [manual]
-  - event: tag
+    event: [push, manual]
+  - branch: dasharo
+    event: [pull_request]
+    path: ['src/**', 'configs/*', 'build.sh', '.woodpecker/build_and_test.yml', '.ci/tasks/build.yml', '.ci/tasks/blobs.yml', '.ci/tasks/test.yml', '.ci/test_lists/*', '.ci/devices/*', 'Makefile*', '.ci/Taskfile.yml', '.ci/blobs.sh', 'capsule.sh', '3rdparty/**', 'payloads/**', 'util/**', 'tests/**']
+  - event: [manual, tag]
   - event: push
     branch: rebase/dasharo/rebased/**
 
