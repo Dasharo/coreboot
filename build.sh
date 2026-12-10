@@ -95,6 +95,7 @@ function sdk_run {
     -v $PWD:/build/coreboot \
     "${CCACHE_ARGS[@]}" \
     "${GIT_CACHE_ARGS[@]}" \
+    -e GIT_CONFIG_COUNT -e GIT_CONFIG_KEY_0 -e GIT_CONFIG_VALUE_0 \
     -v $HOME/.ssh:/home/coreboot/.ssh \
     -e BUILD_TIMELESS=${BUILD_TIMELESS} \
     -e GOCACHE=/tmp/go-build \
