@@ -7,6 +7,7 @@
 
 when:
   - event: [push, pull_request, manual]
+    evaluate: 'not (CI_COMMIT_BRANCH matches "^rebase/[^/]+/rebased/") || CI_COMMIT_BRANCH endsWith "/merged"'
 
 clone:
   git:
