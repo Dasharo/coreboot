@@ -21,6 +21,15 @@ function die { # $1: msg
     exit 1
 }
 
+function retry { # $@: command
+    for _ in 1 2 3 4; do
+        "$@" && return
+        echo "Fetching ${BLOB_NAME} blobs failed, retrying in 10s" >&2
+        sleep 10
+    done
+    "$@"
+}
+
 function cmd_clone {
     [[ -n "$BLOB_REF" ]] || die "BLOB_REF required for BLOB_METHOD=clone"
     url="$BLOB_URL"
@@ -33,20 +42,20 @@ function cmd_clone {
 
     mkdir -p "$BLOB_PATH"
     git -C "$BLOB_PATH" init -q
-    git -C "$BLOB_PATH" fetch -q --depth 1 "$url" "$BLOB_REF"
+    retry git -C "$BLOB_PATH" fetch -q --depth 1 "$url" "$BLOB_REF"
     git -C "$BLOB_PATH" checkout -q FETCH_HEAD
 }
 
 function cmd_get_unzip {
     zip="$(mktemp --suffix=.zip)"
     trap 'rm -f "$zip"' EXIT
-    curl -fsSL -o "$zip" "$BLOB_URL"
+    retry curl -fsSL -o "$zip" "$BLOB_URL"
     mkdir -p "$BLOB_PATH"
     unzip -q -j -o "$zip" -d "$BLOB_PATH"
 }
 
 function cmd_get {
-    curl -fsSL -o "$BLOB_PATH" "$BLOB_URL"
+    retry curl -fsSL -o "$BLOB_PATH" "$BLOB_URL"
 }
 
 rm -rf "$BLOB_PATH"
