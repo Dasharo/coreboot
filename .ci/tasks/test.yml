@@ -30,7 +30,7 @@ tasks:
     cmds:
       - |
         DEVICE={{.REPO_ROOT}}/{{.TEST_CONFIG}} REPEATS=1 LOGS_DIR={{.REPO_ROOT}}/test-logs \
-        OSFV_ROMS_DIR={{.REPO_ROOT}}/build QEMU='{{.QEMU}}' \
+        OSFV_ROMS_DIR={{.REPO_ROOT}}/build QEMU='{{.QEMU}}' QEMU_UNIQUE=1 \
         ROBOT_OPTIONS="--variable USE_ANSIBLE:False" \
         {{if .MANUAL_TESTS_LIST}}MANUAL_TESTS_LIST={{.REPO_ROOT}}/{{.MANUAL_TESTS_LIST}}{{end}} \
         task -t osfv/.ci/Taskfile.yml -d osfv ci:stability-device;
