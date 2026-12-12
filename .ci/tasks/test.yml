@@ -17,9 +17,11 @@ tasks:
     cmds:
       - rm -rf osfv
       - |
-        git clone --depth 1 --recurse-submodules --branch develop \
+        git clone --recurse-submodules \
         https://${GITEA_TOKEN:+ci:${GITEA_TOKEN}@}git.3mdeb.com/Dasharo/open-source-firmware-validation.git \
         osfv
+      - git -C osfv checkout 4ede841a440012a701dd4e44c4056be9ff474f26
+      - git -C osfv submodule update --init --recursive
 
   main:
     desc: Test build firmware
