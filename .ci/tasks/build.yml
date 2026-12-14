@@ -30,7 +30,7 @@ tasks:
       - defer: rm -rf {{.EC_DIR}}
       - |
         git ${GITHUB_TOKEN:+-c url.https://x-access-token:${GITHUB_TOKEN}@github.com/.insteadOf=https://github.com/} \
-        clone --recurse-submodules https://${GITEA_TOKEN:+ci:${GITEA_TOKEN}@}git.3mdeb.com/Dasharo/ec.git {{.EC_DIR}}/ec
+        clone --recurse-submodules {{if .GITEA_TOKEN}}https://ci:${GITEA_TOKEN}@git.3mdeb.com/{{else}}ssh://git@git.3mdeb.com:2222/{{end}}Dasharo/ec.git {{.EC_DIR}}/ec
       - cd {{.EC_DIR}}/ec && git checkout --recurse-submodules "${EC_REV}"
       - cd {{.EC_DIR}}/ec && ./build.sh;
       - test -f {{.EC_DIR}}/ec/{{.EC_BOARD_VENDOR}}_{{.EC_BOARD_MODEL}}_ec.rom
@@ -54,7 +54,7 @@ tasks:
       EDK2_REPO: '{{.EDK2_REPO}}'
       EDK2_REV: '{{.EDK2_REV}}'
       GIT_CONFIG_COUNT: '1'
-      GIT_CONFIG_KEY_0: 'url.https://ci:{{.GITEA_TOKEN}}@git.3mdeb.com/Dasharo/.insteadOf'
+      GIT_CONFIG_KEY_0: 'url.{{if .GITEA_TOKEN}}https://ci:{{.GITEA_TOKEN}}@git.3mdeb.com/{{else}}ssh://git@git.3mdeb.com:2222/{{end}}Dasharo/.insteadOf'
       GIT_CONFIG_VALUE_0: 'https://github.com/Dasharo/'
       CONFIG_OVERRIDES: |
         {{if .EDK2_REPO}}CONFIG_EDK2_REPOSITORY="{{.EDK2_REPO}}"{{end}}
