@@ -7,6 +7,7 @@ version: '3'
 vars:
   REPO_ROOT:
     sh: git rev-parse --show-toplevel
+  LOGS_DIR: '{{.LOGS_DIR | default (print .REPO_ROOT "/test-logs")}}'
 
 tasks:
 # TODO change OSFV branch to develop or a constant revision once required changes are merged
@@ -31,7 +32,7 @@ tasks:
       vars: [TEST_CONFIG]
     cmds:
       - |
-        DEVICE={{.REPO_ROOT}}/{{.TEST_CONFIG}} REPEATS=1 LOGS_DIR={{.REPO_ROOT}}/test-logs \
+        DEVICE={{.REPO_ROOT}}/{{.TEST_CONFIG}} REPEATS=1 LOGS_DIR={{.LOGS_DIR}} \
         OSFV_ROMS_DIR={{.REPO_ROOT}}/build QEMU='{{.QEMU}}' QEMU_UNIQUE=1 \
         ROBOT_OPTIONS="--variable USE_ANSIBLE:False" \
         {{if .MANUAL_TESTS_LIST}}MANUAL_TESTS_LIST={{.REPO_ROOT}}/{{.MANUAL_TESTS_LIST}}{{end}} \
