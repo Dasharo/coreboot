@@ -68,20 +68,26 @@ define edk2_update_git_cache
 	echo "    Updating edk2 git cache $(EDK2_CACHE_REPO)"; \
 	mkdir -p $(EDK2_GIT_CACHE) && \
 	flock -w 600 $(EDK2_CACHE_REPO).lock sh -ec ' \
-		if [ ! -d $(EDK2_CACHE_REPO) ]; then \
-			rm -rf $(EDK2_CACHE_REPO).tmp; \
-			git clone -q $(EDK2_REPOSITORY) $(EDK2_CACHE_REPO).tmp; \
-			mv $(EDK2_CACHE_REPO).tmp $(EDK2_CACHE_REPO); \
-		fi; \
-		cd $(EDK2_CACHE_REPO); \
-		git config gc.auto 0; \
-		git config maintenance.auto false; \
-		git fetch -q origin; \
-		git checkout -q -f --detach $(CONFIG_EDK2_TAG_OR_REV); \
-		git submodule sync -q; \
-		git submodule update -q --init --checkout; \
-		git submodule foreach -q --recursive \
-			"git config gc.auto 0 && git config maintenance.auto false"' || \
+		retry() { "$$@" || { sleep 10; "$$@"; } || { sleep 30; "$$@"; }; }; \
+		update() ( \
+			cd "$$1" && \
+			[ -z "$$(find .git -path "*/objects/??/*" ! -name "tmp_*" -empty)" ] && \
+			git config gc.auto 0 && \
+			git config maintenance.auto false && \
+			retry git fetch -q origin && \
+			git checkout -q -f --detach $(CONFIG_EDK2_TAG_OR_REV) && \
+			git submodule sync -q && \
+			retry git submodule update -q --init --checkout && \
+			git submodule foreach -q --recursive \
+				"git config gc.auto 0 && git config maintenance.auto false" \
+		); \
+		if [ -d $(EDK2_CACHE_REPO) ] && update $(EDK2_CACHE_REPO); then exit 0; fi; \
+		rm -rf $(EDK2_CACHE_REPO).tmp $(EDK2_CACHE_REPO).old; \
+		retry git clone -q $(EDK2_REPOSITORY) $(EDK2_CACHE_REPO).tmp; \
+		update $(EDK2_CACHE_REPO).tmp; \
+		[ ! -d $(EDK2_CACHE_REPO) ] || mv $(EDK2_CACHE_REPO) $(EDK2_CACHE_REPO).old; \
+		mv $(EDK2_CACHE_REPO).tmp $(EDK2_CACHE_REPO); \
+		rm -rf $(EDK2_CACHE_REPO).old' || \
 	echo "    WARNING: edk2 git cache update failed, continuing without it"
 endef
 # Also covers a workspace cloned before the cache existed. Submodules cloned
