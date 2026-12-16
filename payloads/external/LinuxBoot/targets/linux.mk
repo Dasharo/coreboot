@@ -14,7 +14,7 @@ KERNEL_MAKE_FLAGS = \
 kernel_version = $(CONFIG_LINUXBOOT_KERNEL_VERSION)
 kernel_dir = build/kernel-$(subst .,_,$(kernel_version))
 kernel_tarball = linux-$(kernel_version).tar
-kernel_mirror  = https://mirrors.edge.kernel.org/pub/linux/kernel
+kernel_mirror  = https://cdn.kernel.org/pub/linux/kernel
 
 ifeq ($(findstring x2.6.,x$(kernel_version)),x2.6.)
 kernel_mirror_path := $(kernel_mirror)/v2.6
@@ -31,7 +31,7 @@ endif
 build/$(kernel_tarball).xz: | build/
 	echo "    Test $(kernel_version)"
 	echo "    WWW        $(kernel_mirror_path)/$(kernel_tarball).xz";
-	curl -OLSs --output-dir build "$(kernel_mirror_path)/$(kernel_tarball).xz";
+	curl -fOLSs --output-dir build "$(kernel_mirror_path)/$(kernel_tarball).xz";
 
 $(kernel_dir): build/$(kernel_tarball).xz
 	echo "    XZ         $(kernel_tarball).xz";
