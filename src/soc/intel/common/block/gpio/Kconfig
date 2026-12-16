@@ -43,7 +43,9 @@ config SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_USING_SBI
 	default n
 	help
 	  Till ADL PCH,`Pad Configuration Lock` can only be set or cleared
-	  using non-posted sideband write.
+	  using non-posted sideband write. Alder Lake and Raptor Lake PCH-S
+	  answer that message with an unsuccessful status and use PCR writes
+	  instead.
 
 config SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_USING_PCR
 	bool
