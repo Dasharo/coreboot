@@ -276,21 +276,18 @@ steps:
     volumes:
       - /var/tmp/ci-locks:/var/tmp/ci-locks
       - /project-data/coreboot-test-logs:/project-data/coreboot-test-logs
+      - /project-data/disk-images:/project-data/disk-images:ro
     environment:
       GITEA_TOKEN:
         from_secret: GITEA_BUILDER_TOKEN_REPO_READ
       LOGS_DIR: /project-data/coreboot-test-logs/${CI_REPO_NAME}/${CI_PIPELINE_NUMBER}-${BOARD}
-      NFS_IP: 192.168.10.217
-      QEMU_HDD_BASE: /srv/nfs/disk-images/qemu/ubuntu_windows_compacted.qcow2
     privileged: true # for /dev/kvm
     when:
       - matrix:
           QEMU: "true"
           TEST_CONFIG: "**/?*"
     commands:
-      - mkdir -p /srv/nfs/disk-images /var/tmp/ci-locks
-      - mount -t nfs -o nolock,ro "$${NFS_IP}":/srv/nfs/disk-images /srv/nfs/disk-images
-      - mountpoint -q /srv/nfs/disk-images
+      - mkdir -p /var/tmp/ci-locks
       - mkdir -p "$${LOGS_DIR}"
       - export SERIAL_LOG="$${LOGS_DIR}/qemu-serial.log"
       - |
