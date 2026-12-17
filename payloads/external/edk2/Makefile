@@ -201,6 +201,10 @@ BUILD_STR += -D CAPSULE_EC_FW_GUID=$(CONFIG_DRIVERS_EFI_EC_FW_GUID)
 ifneq ($(CONFIG_EC_DASHARO_EC_FLASH_SIZE),)
 BUILD_STR += --pcd gDasharoPayloadPkgTokenSpaceGuid.PcdEcFlashSize=$(CONFIG_EC_DASHARO_EC_FLASH_SIZE)
 endif
+# Keep the SMBIOS serial number and UUID in RO_VPD instead of CBFS files
+ifneq ($(CONFIG_SMBIOS_SERIAL_FROM_VPD)$(CONFIG_SMBIOS_UUID_FROM_VPD),)
+BUILD_STR += --pcd gDasharoPayloadPkgTokenSpaceGuid.PcdSmbiosDataInVpd=TRUE
+endif
 ifeq ($(CONFIG_EDK2_CAPSULE_DOES_NOT_SURVIVE_RESET),y)
 BUILD_STR += --pcd gEfiMdeModulePkgTokenSpaceGuid.PcdSupportUpdateCapsuleReset=FALSE
 BUILD_STR += --pcd gEfiMdeModulePkgTokenSpaceGuid.PcdCapsuleOnDiskSupport=TRUE
