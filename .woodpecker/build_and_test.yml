@@ -277,6 +277,7 @@ steps:
       - /var/tmp/ci-locks:/var/tmp/ci-locks
       - /project-data/coreboot-test-logs:/project-data/coreboot-test-logs
       - /project-data/disk-images:/project-data/disk-images:ro
+      - /etc/hostname:/etc/host-hostname:ro
     environment:
       GITEA_TOKEN:
         from_secret: GITEA_BUILDER_TOKEN_REPO_READ
@@ -302,6 +303,7 @@ steps:
     pull: true
     volumes:
       - /project-data/coreboot-test-logs:/project-data/coreboot-test-logs
+      - /etc/hostname:/etc/host-hostname:ro
     environment:
       GITEA_TOKEN:
         from_secret: GITEA_BUILDER_TOKEN_REPO_READ

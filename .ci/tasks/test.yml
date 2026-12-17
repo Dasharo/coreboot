@@ -31,6 +31,7 @@ tasks:
     requires:
       vars: [TEST_CONFIG]
     cmds:
+      - 'echo "Builder: $(cat /etc/host-hostname 2>/dev/null || hostname)"'
       - |
         DEVICE={{.REPO_ROOT}}/{{.TEST_CONFIG}} REPEATS=1 LOGS_DIR={{.LOGS_DIR}} \
         OSFV_ROMS_DIR={{.REPO_ROOT}}/build QEMU='{{.QEMU}}' QEMU_UNIQUE=1 \
