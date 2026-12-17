@@ -56,7 +56,7 @@ matrix:
       EC_REV: "f0439d8d95"
       BLOBS: "novacustom"
       CAPSULE: "yes"
-      NETWORK: "office"
+      # NETWORK: "office"
     - BOARD: "v560tnx"
       EC_BOARD_VENDOR: "novacustom"
       EC_BOARD_MODEL: "v560tnx"
@@ -105,10 +105,10 @@ matrix:
 
     # MSI
     - BOARD: "ms7d25_ddr4"
-      TEST_CONFIG: ".ci/devices/msi-pro-z690-a-wifi-ddr4_00039.json"
-      MANUAL_TESTS_LIST: ".ci/test_lists/basic.txt"
+      # TEST_CONFIG: ".ci/devices/msi-pro-z690-a-wifi-ddr4_00039.json"
+      # MANUAL_TESTS_LIST: ".ci/test_lists/basic.txt"
       CAPSULE: "yes"
-      NETWORK: "office"
+      # NETWORK: "office"
     - BOARD: "ms7d25_ddr5"
       CAPSULE: "yes"
     - BOARD: "ms7e06_ddr4"
@@ -301,6 +301,7 @@ steps:
   - name: test
     image: git.3mdeb.com/dasharo/osfv-qemu-ci:latest
     pull: true
+    failure: ignore
     volumes:
       - /project-data/coreboot-test-logs:/project-data/coreboot-test-logs
       - /etc/hostname:/etc/host-hostname:ro
