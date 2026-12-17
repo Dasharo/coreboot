@@ -640,7 +640,7 @@ $(CONFIG_AMD_OPENSIL_PATH)/.git:
 # human-readable "<commit-date>_<hash>" form used for the other git-backed deps.
 # openSIL is an open-source library checked out as a submodule or external
 # repo, so the commit is the canonical version identifier.
-$(build-dir)/amd-opensil.json: $(src-dir)/amd-opensil.json $(CONFIG_AMD_OPENSIL_PATH)/.git
+$(build-dir)/amd-opensil.json: $(src-dir)/amd-opensil.json $(CONFIG_AMD_OPENSIL_PATH)/.git | $(build-dir)
 	cp $< $@
 	set -e; \
 	opensil_path='$(CONFIG_AMD_OPENSIL_PATH)'; \
