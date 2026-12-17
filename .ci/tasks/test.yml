@@ -21,7 +21,7 @@ tasks:
         git clone --recurse-submodules \
         {{if .GITEA_TOKEN}}https://ci:${GITEA_TOKEN}@git.3mdeb.com/{{else}}ssh://git@git.3mdeb.com:2222/{{end}}Dasharo/open-source-firmware-validation.git \
         osfv
-      - git -C osfv checkout 56465852e2020da8b54c4f6376d89bd9617cd0ca
+      - git -C osfv checkout 3c03ecc40c7e61a2bc117ea089b971e8470e716c
       - git -C osfv submodule update --init --recursive
 
   main:
